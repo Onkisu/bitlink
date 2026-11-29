@@ -24,7 +24,7 @@ export default function Hero() {
             Beli Voucher <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href="/products"
+            href="/vouchers"
             className="rounded-lg border border-line bg-surface px-6 py-3 font-semibold text-muted transition-colors hover:bg-surface-alt"
           >
             Lihat Layanan
