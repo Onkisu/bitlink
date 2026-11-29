@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Auth (Better Auth) ----------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          String    @default("user")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  orders        Order[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Katalog voucher ----------
+
+model Area {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  city        String
+  description String
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  vouchers    Voucher[]
+
+  @@map("area")
+}
+
+model Voucher {
+  id            String        @id @default(cuid())
+  areaId        String
+  area          Area          @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  name          String
+  price         Int // rupiah
+  quota         String        @default("Unlimited")
+  startHour     Int // jam mulai berlaku (0-23)
+  durationHours Int
+  isPopular     Boolean       @default(false)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  codes         VoucherCode[]
+  orders        Order[]
+
+  @@index([areaId])
+  @@map("voucher")
+}
+
+enum VoucherCodeStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+// Stok kode voucher WiFi (di-upload manual oleh admin)
+model VoucherCode {
+  id        String            @id @default(cuid())
+  voucherId String
+  voucher   Voucher           @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  code      String
+  externalId String?
+  status    VoucherCodeStatus @default(AVAILABLE)
+  orderId   String?           @unique
+  order     Order?            @relation(fields: [orderId], references: [id])
+  soldAt    DateTime?
+  createdAt DateTime          @default(now())
+
+  @@unique([voucherId, code])
+  @@index([voucherId, status])
+  @@map("voucher_code")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+model Order {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id])
+  voucherId  String
+  voucher    Voucher      @relation(fields: [voucherId], references: [id])
+  buyerName  String
+  buyerPhone String
+  buyerEmail String?
+  amount     Int // snapshot harga saat order dibuat
+  status     OrderStatus  @default(PENDING)
+  paidAt     DateTime?
+  expiresAt  DateTime
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  code       VoucherCode?
+
+  @@index([userId])
+  @@index([status, expiresAt])
+  @@map("order")
+}
