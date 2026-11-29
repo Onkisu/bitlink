@@ -1,10 +1,18 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Mail, MapPin, Phone, Wifi } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 
 const info = [{ label: "Kontak", href: "/contact" }, ...siteConfig.legal];
 
-export default function Footer() {
+async function getYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+export default async function Footer() {
+  const year = await getYear();
   return (
     <footer className="border-t border-line bg-surface-alt">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -59,7 +67,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-line py-4 text-center text-xs text-muted">
-        © {new Date().getFullYear()} {siteConfig.legalName}. All rights reserved.
+        © {year} {siteConfig.legalName}. All rights reserved.
       </div>
     </footer>
   );
