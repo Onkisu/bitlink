@@ -7,6 +7,7 @@ import { Menu, Wifi, X } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 import ThemeToggle from "@/components/ThemeToggle";
 import AuthButtons from "@/components/AuthButtons";
+import Image from "next/image";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -19,8 +20,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-line bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2 text-xl font-bold text-brand">
-          <Wifi className="h-6 w-6" />
-          {siteConfig.name}
+          <Image src="/Main.png" alt={siteConfig.name} width={120} height={32} className="h-8 w-auto" />
+          <span className="text-xl font-bold text-brand">{siteConfig.name}</span>
         </Link>
 
         {/* Desktop */}

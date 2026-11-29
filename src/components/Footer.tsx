@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Mail, MapPin, Phone, Wifi } from "lucide-react";
 import { siteConfig } from "@/lib/site";
+import Image from "next/image";
 
 const info = [{ label: "Kontak", href: "/contact" }, ...siteConfig.legal];
 
@@ -18,8 +19,8 @@ export default async function Footer() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2 text-lg font-bold text-brand">
-            <Wifi className="h-5 w-5" />
-            {siteConfig.name}
+           <Image src="/Main.png" alt={siteConfig.name} width={120} height={32} className="h-8 w-auto" />
+                     <span className="text-xl font-bold text-brand">{siteConfig.name}</span>
           </div>
           <p className="mt-3 text-sm text-muted">{siteConfig.description}</p>
         </div>
