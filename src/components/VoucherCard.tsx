@@ -23,9 +23,9 @@ export default function VoucherCard({ voucher: v }: { voucher: Voucher }) {
         <li className="flex items-center gap-2">
           <Check className="h-4 w-4 shrink-0 text-brand" /> Aktif {v.durationHours} jam
         </li>
-        <li className="flex items-center gap-2">
+        {/* <li className="flex items-center gap-2">
           <Check className="h-4 w-4 shrink-0 text-brand" /> Berlaku {voucherSchedule(v)}
-        </li>
+        </li> */}
         <li className="flex items-center gap-2">
           <Check className="h-4 w-4 shrink-0 text-brand" /> Kode dikirim instan
         </li>
